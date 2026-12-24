@@ -37,16 +37,6 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 }
 
-// --- the dot in the badge is green while the server is up (12:00 to 20:00 UTC)
-if ($('#dot')) {
-  const show = () => {
-    const h = new Date().getUTCHours();
-    $('#dot').classList.toggle('off', h < 12 || h >= 20);
-  };
-  show();
-  setInterval(show, 30000);
-}
-
 // --- name colors and tags, with the real items and prices from the server
 if (typeof COSMETICS !== 'undefined') {
   const { colors, tags } = COSMETICS;

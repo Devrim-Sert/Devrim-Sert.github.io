@@ -57,9 +57,6 @@ h1, h2, h3, h4, p, ol, dl, dd, figure { margin: 0; }
 .fade { position: absolute; inset: auto 0 0; height: 128px; background: linear-gradient(to top, var(--bg), transparent); }
 .hero .wrap { padding-block: clamp(48px, 11vw, 136px) clamp(56px, 7vw, 96px); }
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; margin-bottom: 32px; background: rgb(0 0 0 / .3); backdrop-filter: blur(8px); border: 2px solid rgb(255 255 255 / .2); font-size: 14px; font-weight: 600; color: #fff; }
-.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
-.badge i.off { background: #ff9a3d; animation: none; }
-@keyframes pulse { 50% { opacity: .35; } }
 .hero h1 { font: 900 clamp(34px, 6vw, 72px)/1 var(--display); text-wrap: balance; text-shadow: 0 2px 12px rgb(0 0 0 / .45); }
 .sub { max-width: 672px; margin: 24px auto 40px; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.625; }
 .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 48px; margin-bottom: 36px; }
