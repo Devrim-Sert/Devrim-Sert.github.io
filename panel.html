@@ -49,7 +49,7 @@ if (location.hash.length > 1) {
   history.replaceState(null, '', location.pathname);
 }
 
-let durum = null, kisi = null, basildi = null, acilis = 0, onay = 0, zaman, sira = 0;
+let durum = null, kisi = null, basildi = null, acilis = 0, onay = 0, zaman, sira = 0, hata = 0;
 const goster = (b, a, yazi, renk) => {
   $('#baslik').textContent = b;
   $('#alt').textContent = a;
@@ -71,10 +71,11 @@ const ciz = () => {
 };
 const yorumla = v => {
   const guc = (Array.isArray(v.durum) ? v.durum : []).map(s => s.code || '').find(c => c.startsWith('PowerState/'));
+  if (!guc) throw 0;
   const oyuncular = v.oyun && v.oyun.players;
   kisi = Array.isArray(oyuncular) ? oyuncular.length : null;
   let d = { running: kisi === null ? 'aciliyor' : 'acik', starting: 'aciliyor', deallocating: 'kapaniyor', stopping: 'kapaniyor',
-    deallocated: 'kapali', stopped: 'kapali' }[(guc || '').slice(11)] || 'hata';
+    deallocated: 'kapali', stopped: 'kapali' }[guc.slice(11)] || 'hata';
   // Azure yeni durumu gec bildirebilir: basildiktan sonra kisa sure eski durumu gosterme
   if (basildi && Date.now() < basildi.son && d === basildi.eski) d = basildi.yeni;
   else if (basildi && d !== basildi.yeni) basildi = null;
@@ -95,8 +96,11 @@ const sor = async is => {
     olmadi = is !== 'durum' && v.istek !== 'Succeeded';
     if (olmadi) basildi = null;
     yorumla(v);
+    hata = 0;
   } catch {
     if (no !== sira) return;
+    // tek bir geciken cevap hata sayilmaz: ekran ayni kalir, durum yeniden sorulur
+    if (++hata < 4) { zaman = setTimeout(() => sor('durum'), 3000); return; }
     durum = 'hata';
   }
   ciz();
@@ -104,7 +108,7 @@ const sor = async is => {
   if (!document.hidden) zaman = setTimeout(() => sor('durum'), durum === 'aciliyor' || durum === 'kapaniyor' ? 8000 : 60000);
 };
 $('#dugme').addEventListener('click', () => {
-  if (durum === 'hata') { goster('Bakılıyor…', '', '…'); return sor('durum'); }
+  if (durum === 'hata') { hata = 0; goster('Bakılıyor…', '', '…'); return sor('durum'); }
   const ac = durum === 'kapali';
   if (durum === 'acik' && kisi && Date.now() >= onay) {
     onay = Date.now() + 5000;
