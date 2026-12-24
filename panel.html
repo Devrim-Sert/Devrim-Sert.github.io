@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cubora | Aç / Kapat</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  main { width: min(420px, 100%); display: grid; gap: 28px; justify-items: center; text-align: center; }
+  main img { width: 230px; height: auto; }
+  h1 { font: 700 34px/1.1 var(--display); }
+  #alt { color: var(--muted); font-size: 17px; min-height: 3em; text-wrap: balance; }
+  #dugme { width: 100%; --y: 26px; --bar: 6px; font-size: 26px; }
+  #dugme:disabled { --b: #2b323b; cursor: default; color: #95a1b2; }
+  #dugme:disabled::before { animation: shine 1.6s linear infinite; }
+  form { display: grid; gap: 12px; width: 100%; }
+  input { width: 100%; padding: 14px; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; }
+  @media (prefers-reduced-motion: reduce) { #dugme:disabled::before { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.webp" width="722" height="187" alt="Cubora">
+  <div aria-live="polite"><h1 id="baslik">Bakılıyor…</h1><p id="alt"></p></div>
+  <button type="button" id="dugme" class="btn" disabled>…</button>
+  <form id="anahtar" hidden>
+    <input id="adres" type="password" autocomplete="off" aria-label="Panel bağlantısı" placeholder="Panel bağlantını yapıştır">
+    <button class="btn indigo lg">Kaydet</button>
+  </form>
+</main>
+<script>
+'use strict';
+// Bu sayfada sir yoktur: acma/kapama adresi baglantinin # kismindan gelir ve yalnizca bu cihazda saklanir.
+const $ = s => document.querySelector(s);
+const YER = 'cubora-panel';
+const coz = h => {
+  try {
+    const u = new URL(atob(h.replace(/^.*#/, '').trim().replace(/-/g, '+').replace(/_/g, '/')));
+    return u.protocol === 'https:' && u.hostname.endsWith('.logic.azure.com') ? u.href : null;
+  } catch { return null; }
+};
+if (location.hash.length > 1) {
+  const u = coz(location.hash);
+  if (u) localStorage.setItem(YER, u);
+  history.replaceState(null, '', location.pathname);
+}
+
+let durum = null, kisi = null, basildi = null, acilis = 0, onay = 0, zaman, sira = 0;
+const goster = (b, a, yazi, renk) => {
+  $('#baslik').textContent = b;
+  $('#alt').textContent = a;
+  $('#dugme').textContent = yazi;
+  $('#dugme').className = `btn ${renk || ''}`;
+  $('#dugme').disabled = !renk;
+};
+const ciz = () => {
+  if (durum === 'acik') {
+    const emin = Date.now() < onay;
+    goster('Sunucu açık', emin ? `${kisi} kişi oyundan atılacak. Kapatmak için bir daha bas.`
+      : kisi ? `İçeride ${kisi} kişi var.` : 'İçeride kimse yok. 30 dakika boş kalırsa kendisi kapanır.', emin ? 'Emin misin?' : 'Kapat', 'red');
+  } else if (durum === 'kapali') goster('Sunucu kapalı', 'Açılması yaklaşık 2 dakika sürer.', 'Aç', 'green');
+  else if (durum === 'aciliyor') {
+    if (Date.now() - acilis > 300000) goster('Makine açık, oyun cevap vermiyor', '5 dakikadır bekleniyor. Kapatıp yeniden açmayı dene.', 'Kapat', 'red');
+    else goster('Açılıyor…', 'Yaklaşık 2 dakika sürer. Hazır olunca burada yazar.', 'Açılıyor…');
+  } else if (durum === 'kapaniyor') goster('Kapanıyor…', 'Dünya kaydediliyor, 1-2 dakika sürebilir.', 'Kapanıyor…');
+  else goster('Cevap alınamadı', 'İnternetini kontrol edip tekrar dene.', 'Tekrar dene', 'indigo');
+};
+const yorumla = v => {
+  const guc = (Array.isArray(v.durum) ? v.durum : []).map(s => s.code || '').find(c => c.startsWith('PowerState/'));
+  const oyuncular = v.oyun && v.oyun.players;
+  kisi = Array.isArray(oyuncular) ? oyuncular.length : null;
+  let d = { running: kisi === null ? 'aciliyor' : 'acik', starting: 'aciliyor', deallocating: 'kapaniyor', stopping: 'kapaniyor',
+    deallocated: 'kapali', stopped: 'kapali' }[(guc || '').slice(11)] || 'hata';
+  // Azure yeni durumu gec bildirebilir: basildiktan sonra kisa sure eski durumu gosterme
+  if (basildi && Date.now() < basildi.son && d === basildi.eski) d = basildi.yeni;
+  else if (basildi && d !== basildi.yeni) basildi = null;
+  if (d === 'aciliyor' && durum !== 'aciliyor') acilis = Date.now();
+  durum = d;
+};
+const sor = async is => {
+  clearTimeout(zaman);
+  const no = ++sira;
+  let olmadi = false;
+  try {
+    const u = new URL(localStorage.getItem(YER));
+    u.searchParams.set('is', is);
+    const y = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(60000) });
+    if (!y.ok) throw 0;
+    const v = await y.json();
+    if (no !== sira) return;
+    olmadi = is !== 'durum' && v.istek !== 'Succeeded';
+    if (olmadi) basildi = null;
+    yorumla(v);
+  } catch {
+    if (no !== sira) return;
+    durum = 'hata';
+  }
+  ciz();
+  if (olmadi) $('#alt').textContent = 'Azure isteği şu an kabul etmedi. Bir dakika sonra tekrar dene.';
+  if (!document.hidden) zaman = setTimeout(() => sor('durum'), durum === 'aciliyor' || durum === 'kapaniyor' ? 8000 : 60000);
+};
+$('#dugme').addEventListener('click', () => {
+  if (durum === 'hata') { goster('Bakılıyor…', '', '…'); return sor('durum'); }
+  const ac = durum === 'kapali';
+  if (durum === 'acik' && kisi && Date.now() >= onay) {
+    onay = Date.now() + 5000;
+    ciz();
+    setTimeout(() => durum === 'acik' && ciz(), 5100);
+    return;
+  }
+  onay = 0;
+  basildi = { eski: durum, yeni: ac ? 'aciliyor' : 'kapaniyor', son: Date.now() + 45000 };
+  durum = basildi.yeni;
+  acilis = Date.now();
+  ciz();
+  sor(ac ? 'ac' : 'kapat');
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(zaman);
+  else if (localStorage.getItem(YER) && !basildi) sor('durum');
+  else if (basildi) zaman = setTimeout(() => sor('durum'), 3000);
+});
+const basla = () => {
+  const var_ = !!localStorage.getItem(YER);
+  $('#anahtar').hidden = var_;
+  $('#dugme').hidden = !var_;
+  if (var_) { goster('Bakılıyor…', '', '…'); sor('durum'); } else {
+    $('#baslik').textContent = 'Bu cihaz tanınmıyor';
+    $('#alt').textContent = 'Panel bağlantını bir kez aç ya da aşağıya yapıştır.';
+  }
+};
+$('#anahtar').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = coz($('#adres').value);
+  $('#adres').value = '';
+  if (u) { localStorage.setItem(YER, u); basla(); } else $('#alt').textContent = 'Bu bağlantı geçerli değil. # işaretinden sonrası dahil hepsini kopyala.';
+});
+basla();
+</script>
+</body>
+</html>
