@@ -37,15 +37,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 }
 
-// --- opening hours in the visitor's own time (Istanbul is UTC+3 all year)
-if ($('#hours')) {
+// --- the dot in the badge is green while the server is up (12:00 to 20:00 UTC)
+if ($('#dot')) {
   const show = () => {
-    const now = new Date();
-    const at = h => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h - 3));
-    const time = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    const open = now >= at(15) && now < at(23);
-    $('#dot').classList.toggle('off', !open);
-    $('#hours').textContent = `1.21 - 26.4.1 \u2022 ${open ? `Open until ${time(at(23))}` : `Opens at ${time(at(15))}`}`;
+    const h = new Date().getUTCHours();
+    $('#dot').classList.toggle('off', h < 12 || h >= 20);
   };
   show();
   setInterval(show, 30000);
