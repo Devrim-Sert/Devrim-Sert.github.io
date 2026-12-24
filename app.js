@@ -68,7 +68,7 @@ if ($('#hours')) {
     const time = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     const open = now >= at(15) && now < at(23);
     $('#dot').classList.toggle('off', !open);
-    $('#hours').textContent = `26.3 - 26.4.1 \u2022 ${open ? `Open until ${time(at(23))}` : `Opens at ${time(at(15))}`}`;
+    $('#hours').textContent = `1.21 - 26.4.1 \u2022 ${open ? `Open until ${time(at(23))}` : `Opens at ${time(at(15))}`}`;
   };
   show();
   setInterval(show, 30000);
