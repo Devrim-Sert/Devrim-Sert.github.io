@@ -62,11 +62,13 @@ if (typeof COSMETICS !== 'undefined') {
   });
   if ($('#preview')) {
     const pick = { color: 'cubora', tag: 'explorer' };
+    const gems = n => `${n} diamond${n === 1 ? '' : 's'}`;
     const draw = () => {
       const color = colors[pick.color], tag = tags[pick.tag];
       $('#preview').replaceChildren(...full($('#name').value.trim() || 'Steve', color, tag), grey(': '), 'Hello Cubora!');
       const sum = (color?.price || 0) + (tag?.price || 0);
-      $('#total').textContent = sum ? `$${sum.toLocaleString('en-US')} of in-game money` : 'The free look everyone starts with';
+      const free = [color, tag].filter(it => it?.unlock).map(it => `${it.name}: ${it.unlock}`);
+      $('#total').textContent = [...(sum ? [gems(sum)] : []), ...free].join(' + ') || 'The free look everyone starts with';
       all('.chips button').forEach(b => b.setAttribute('aria-pressed', pick[b.dataset.kind] === b.dataset.id));
     };
     const chips = (box, kind, items) => {
@@ -74,7 +76,8 @@ if (typeof COSMETICS !== 'undefined') {
         const b = Object.assign(document.createElement('button'), { type: 'button' });
         Object.assign(b.dataset, { kind, id });
         b.append(...paint(it.name, it.colors));
-        if (it.price) b.append(Object.assign(document.createElement('small'), { textContent: `$${it.price.toLocaleString('en-US')}` }));
+        if (it.price) b.append(Object.assign(document.createElement('small'), { textContent: gems(it.price) }));
+        if (it.unlock) b.append(Object.assign(document.createElement('small'), { textContent: it.unlock }));
         b.addEventListener('click', () => { pick[kind] = id; draw(); });
         box.append(b);
       }
