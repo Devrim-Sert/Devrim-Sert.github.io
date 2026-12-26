@@ -189,13 +189,15 @@ a.vote:hover { border-color: var(--accent); }
 .pack .i { width: 28px; height: 28px; color: var(--accent); }
 .pack b { font-size: 1.25rem; }
 .narrow .head + .steps { max-width: 560px; margin-inline: auto; }
-.crate { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; }
 .crate ul { list-style: none; margin: 0; padding: 0; }
 .crate li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .crate li:last-child { border: 0; }
 .crate li b { color: var(--accent); }
-.crate h3 { margin-top: 8px; }
-.crate .shot + .shot { margin-top: 12px; }
+.crate h3 { margin-top: 0; color: var(--c); }
+.only { margin: 40px 0 16px; text-align: center; }
+.finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.finds .shot { padding: 18px 8px; }
+.finds .shot p { font-size: 17px; }
 .notice a { color: var(--accent); }
 .cmds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .cmds div { background: var(--card); border: 2px solid var(--line); padding: 14px 18px; transition: border-color .2s; }
@@ -240,7 +242,7 @@ a.vote:hover { border-color: var(--accent); }
 }
 @media (max-width: 640px) {
   .wrap { padding-block: 56px; }
-  .grid, .grid.two, .cmds, .votes, .crate { grid-template-columns: minmax(0, 1fr); }
+  .grid, .grid.two, .cmds, .votes { grid-template-columns: minmax(0, 1fr); }
   .gallery img { aspect-ratio: 4 / 5; }
   .gallery figcaption { padding-inline: 18px; }
   .links .btn { min-height: 40px; }
