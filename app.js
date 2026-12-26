@@ -39,7 +39,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // --- name colors and tags, with the real items and prices from the server
 if (typeof COSMETICS !== 'undefined') {
-  const { colors, tags } = COSMETICS;
+  const { colors, tags, ranks } = COSMETICS;
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const paint = (text, list) => {
     const chars = [...text];
@@ -54,21 +54,23 @@ if (typeof COSMETICS !== 'undefined') {
     });
   };
   const grey = t => Object.assign(document.createElement('span'), { className: 'g', textContent: t });
-  const full = (name, color, tag) => [...(tag ? [grey('['), ...paint(tag.name, tag.colors), grey('] ')] : []),
+  const bold = parts => { const b = document.createElement('b'); b.append(...parts); return b; };
+  // Same look as in the game: a bold rank or tag in dark grey brackets, then the name
+  const full = (name, color, tag) => [...(tag ? [...paint('[', ['#555555']), bold(paint(tag.name, tag.colors)), ...paint(']', ['#555555']), ' '] : []),
     ...paint(name, color ? color.colors : ['#ffffff'])];
   all('[data-look]').forEach(el => {
     const [c, t] = el.dataset.look.split(',');
-    el.replaceChildren(...full(el.textContent, colors[c], tags[t]));
+    el.replaceChildren(...full(el.textContent, colors[c], tags[t] || ranks[t]));
   });
   if ($('#preview')) {
     const pick = { color: 'cubora', tag: 'explorer' };
-    const gems = n => `${n} diamond${n === 1 ? '' : 's'}`;
+    const usd = n => `$${n.toFixed(2)}`;
     const draw = () => {
       const color = colors[pick.color], tag = tags[pick.tag];
       $('#preview').replaceChildren(...full($('#name').value.trim() || 'Steve', color, tag), grey(': '), 'Hello Cubora!');
       const sum = (color?.price || 0) + (tag?.price || 0);
       const free = [color, tag].filter(it => it?.unlock).map(it => `${it.name}: ${it.unlock}`);
-      $('#total').textContent = [...(sum ? [gems(sum)] : []), ...free].join(' + ') || 'The free look everyone starts with';
+      $('#total').textContent = [...(sum ? [usd(sum)] : []), ...free].join(' + ') || 'The free look everyone starts with';
       all('.chips button').forEach(b => b.setAttribute('aria-pressed', pick[b.dataset.kind] === b.dataset.id));
     };
     const chips = (box, kind, items) => {
@@ -76,7 +78,7 @@ if (typeof COSMETICS !== 'undefined') {
         const b = Object.assign(document.createElement('button'), { type: 'button' });
         Object.assign(b.dataset, { kind, id });
         b.append(...paint(it.name, it.colors));
-        if (it.price) b.append(Object.assign(document.createElement('small'), { textContent: gems(it.price) }));
+        if (it.price) b.append(Object.assign(document.createElement('small'), { textContent: usd(it.price) }));
         if (it.unlock) b.append(Object.assign(document.createElement('small'), { textContent: it.unlock }));
         b.addEventListener('click', () => { pick[kind] = id; draw(); });
         box.append(b);
