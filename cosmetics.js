@@ -6,32 +6,28 @@ const COSMETICS = {
    "colors": [
     "#FF8F8F",
     "#FFF0B8"
-   ],
-   "unlock": "Join the server"
+   ]
   },
   "player": {
    "name": "Player",
    "colors": [
     "#C9A227",
     "#F1DD8A"
-   ],
-   "unlock": "Play for 12 hours"
+   ]
   },
   "regular": {
    "name": "Regular",
    "colors": [
     "#FFD21F",
     "#FFF6A8"
-   ],
-   "unlock": "Play for 48 hours"
+   ]
   },
   "voter": {
    "name": "Voter",
    "colors": [
     "#6DFA61",
     "#2FD3EE"
-   ],
-   "unlock": "Vote 25 times"
+   ]
   },
   "veteran": {
    "name": "Veteran",
@@ -39,8 +35,7 @@ const COSMETICS = {
     "#C7D0DB",
     "#5B7C99",
     "#E0F4FF"
-   ],
-   "unlock": "Vote 100 times"
+   ]
   },
   "ascended": {
    "name": "Ascended",
@@ -48,8 +43,7 @@ const COSMETICS = {
     "#FFF7C2",
     "#FFB36B",
     "#FF7BAC"
-   ],
-   "unlock": "Vote 250 times"
+   ]
   },
   "companion": {
    "name": "Companion",
@@ -57,8 +51,7 @@ const COSMETICS = {
     "#FFFFFF",
     "#7DF9FF",
     "#FFD84D"
-   ],
-   "unlock": "Vote 500 times"
+   ]
   },
   "cubic": {
    "name": "Cubic",
@@ -98,8 +91,7 @@ const COSMETICS = {
    "colors": [
     "#FFD76A",
     "#B45CFF"
-   ],
-   "unlock": "Vote 1000 times"
+   ]
   },
   "celestial": {
    "name": "Celestial",
@@ -116,8 +108,7 @@ const COSMETICS = {
     "#FF3D3D",
     "#FFB800",
     "#FFF6D6"
-   ],
-   "unlock": "Vote 2000 times"
+   ]
   },
   "eternal": {
    "name": "Eternal",
@@ -135,8 +126,7 @@ const COSMETICS = {
     "#00F0FF",
     "#2E7DFF",
     "#9B5CFF"
-   ],
-   "unlock": "Staff"
+   ]
   }
  },
  "colors": {
@@ -2640,7 +2630,6 @@ const COSMETICS = {
    "colors": [
     "#FFA63A"
    ],
-   "unlock": "Find it in a vote crate",
    "h": 7,
    "drop": 0,
    "pixels": [
@@ -2659,7 +2648,6 @@ const COSMETICS = {
    "colors": [
     "#B06BFF"
    ],
-   "unlock": "Find it in a vote crate",
    "h": 8,
    "drop": 1,
    "pixels": [
