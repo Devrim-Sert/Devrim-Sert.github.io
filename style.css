@@ -135,7 +135,8 @@ details p a { color: var(--accent); }
 .look h3 { margin-top: 18px; }
 .shot { background: #0a0c10; border: 2px solid var(--line); padding: 28px 18px; text-align: center; }
 .look .shot { margin: -24px -24px 0; border-width: 0 0 2px; padding-block: 44px; }
-.shot p { font: 400 20px/1.4 ui-monospace, Consolas, monospace; color: #fff; overflow-wrap: anywhere; }
+/* 22px: a capital is 14px high, so a game pixel is 2px and the signs keep their size next to the name */
+.shot p { font: 400 22px/1.4 ui-monospace, Consolas, monospace; color: #fff; overflow-wrap: anywhere; }
 .shot .g { color: #7f8a9b; }
 .cta { text-align: center; padding-block: 8px; }
 .cta h2 { font: 700 clamp(28px, 3.4vw, 36px)/1.15 var(--display); }
@@ -212,7 +213,6 @@ a.vote:hover { border-color: var(--accent); }
 
 .studio label { display: block; margin: 24px 0 8px; font: 600 16px/1.4 var(--display); }
 .studio input { width: min(320px, 100%); min-height: 46px; padding: 8px 14px; font: inherit; color: #fff; background: var(--alt); border: 2px solid #3a4450; border-radius: 0; }
-.studio .shot p { font-size: clamp(19px, 3vw, 28px); }
 .studio small { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips button { min-height: 44px; padding: 8px 14px; border: 2px solid #323b46; background: var(--alt); font: 700 15px/1 var(--display); color: #fff; cursor: pointer; }
@@ -252,3 +252,7 @@ a.vote:hover { border-color: var(--accent); }
   html { scroll-behavior: auto; }
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+.sign { width: auto; height: calc(var(--h) * var(--px, 2px)); margin-left: var(--px, 2px); vertical-align: calc(var(--drop) * -1 * var(--px, 2px)); shape-rendering: crispEdges; }
+.chips .sign { margin: 0 8px 0 0; }
+#tags { gap: 8px; }
+#tags button { padding: 7px 11px; font-size: 14px; }

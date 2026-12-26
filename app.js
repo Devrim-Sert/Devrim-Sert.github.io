@@ -54,32 +54,39 @@ if (typeof COSMETICS !== 'undefined') {
     });
   };
   const grey = t => Object.assign(document.createElement('span'), { className: 'g', textContent: t });
-  const bold = parts => { const b = document.createElement('b'); b.append(...parts); return b; };
-  // Same look as in the game: a bold rank or tag in dark grey brackets, then the name
-  const full = (name, color, tag) => [...(tag ? [...paint('[', ['#555555']), bold(paint(tag.name, tag.colors)), ...paint(']', ['#555555']), ' '] : []),
-    ...paint(name, color ? color.colors : ['#ffffff'])];
+  // The sign, pixel by pixel as Minecraft draws it
+  const sign = it => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
+    svg.setAttribute('viewBox', `0 0 ${it.pixels[0].length} ${it.pixels.length}`);
+    svg.setAttribute('class', 'sign');
+    svg.style.setProperty('--h', it.h);
+    svg.style.setProperty('--drop', it.drop);
+    path.setAttribute('fill', it.colors[0]);
+    path.setAttribute('d', it.pixels.flatMap((row, y) => [...row].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join(''));
+    svg.append(path);
+    return svg;
+  };
+  // Same look as in the game: the rank in brackets of its own color, the name, then the tag
+  const full = (name, color, rank, tag) => [...(rank ? [...paint(`[${rank.name}]`, rank.colors), ' '] : []),
+    ...paint(name, color ? color.colors : ['#ffffff']), ...(tag ? [sign(tag)] : [])];
   all('[data-look]').forEach(el => {
-    const [c, t] = el.dataset.look.split(',');
-    el.replaceChildren(...full(el.textContent, colors[c], tags[t] || ranks[t]));
+    const [c, r, t] = el.dataset.look.split(',');
+    el.replaceChildren(...full(el.textContent, colors[c], ranks[r], tags[t]));
   });
   if ($('#preview')) {
-    const pick = { color: 'cubora', tag: 'explorer' };
-    const usd = n => `$${n.toFixed(2)}`;
+    const pick = { color: 'sky', tag: 'note' };
     const draw = () => {
       const color = colors[pick.color], tag = tags[pick.tag];
-      $('#preview').replaceChildren(...full($('#name').value.trim() || 'Steve', color, tag), grey(': '), 'Hello Cubora!');
-      const sum = (color?.price || 0) + (tag?.price || 0);
-      const free = [color, tag].filter(it => it?.unlock).map(it => `${it.name}: ${it.unlock}`);
-      $('#total').textContent = [...(sum ? [usd(sum)] : []), ...free].join(' + ') || 'The free look everyone starts with';
+      $('#preview').replaceChildren(...full($('#name').value.trim() || 'Steve', color, ranks.regular, tag), grey(' \u00bb '), 'Hello Cubora!');
+      const sum = [color, tag].reduce((n, it) => n + (it?.price || 0), 0);
+      $('#total').textContent = sum ? `$${sum.toFixed(2)}` : 'Free';
       all('.chips button').forEach(b => b.setAttribute('aria-pressed', pick[b.dataset.kind] === b.dataset.id));
     };
     const chips = (box, kind, items) => {
-      for (const [id, it] of [['', { name: 'None', colors: ['#ffffff'] }], ...Object.entries(items)]) {
+      for (const [id, it] of [['', { name: 'None', colors: ['#ffffff'] }], ...Object.entries(items).filter(([, it]) => it.price)]) {
         const b = Object.assign(document.createElement('button'), { type: 'button' });
         Object.assign(b.dataset, { kind, id });
-        b.append(...paint(it.name, it.colors));
-        if (it.price) b.append(Object.assign(document.createElement('small'), { textContent: usd(it.price) }));
-        if (it.unlock) b.append(Object.assign(document.createElement('small'), { textContent: it.unlock }));
+        b.append(...(it.pixels ? [sign(it), id] : paint(it.name, it.colors)));
         b.addEventListener('click', () => { pick[kind] = id; draw(); });
         box.append(b);
       }
