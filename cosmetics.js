@@ -53,6 +53,13 @@ const COSMETICS = {
     "#FFD84D"
    ]
   },
+  "mason": {
+   "name": "Mason",
+   "colors": [
+    "#D9694A",
+    "#F2C49B"
+   ]
+  },
   "cubic": {
    "name": "Cubic",
    "price": 4.99,
