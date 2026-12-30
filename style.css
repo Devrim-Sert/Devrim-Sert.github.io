@@ -192,6 +192,10 @@ a.vote:hover { border-color: var(--accent); }
 .crate ul { list-style: none; margin: 0; padding: 0; }
 .crate li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .crate li:last-child { border: 0; }
+.grid:has(> .crate.big) { grid-auto-flow: dense; }
+.crate.big { grid-column: 1 / -1; }
+.crate.big ul { columns: 3 220px; column-gap: 40px; }
+.crate.big li { break-inside: avoid; }
 .crate li b { color: var(--accent); }
 .crate h3 { margin-top: 0; color: var(--c); }
 .only { margin: 40px 0 16px; text-align: center; }
