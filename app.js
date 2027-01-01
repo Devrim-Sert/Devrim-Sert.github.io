@@ -12,9 +12,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.body.style.overflow = open ? 'hidden' : '';
   };
   burger.addEventListener('click', () => set(drawer.hidden));
-  drawer.addEventListener('click', e => e.target.closest('a') && set(false));
+  drawer.addEventListener('click', e => (e.target === drawer || e.target.closest('a')) && set(false));
   addEventListener('keydown', e => e.key === 'Escape' && set(false));
-  matchMedia('(min-width: 768px)').addEventListener('change', () => set(false));
+  matchMedia('(min-width: 600px)').addEventListener('change', () => set(false));
 }
 
 // --- copy buttons

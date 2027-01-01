@@ -38,7 +38,18 @@ h1, h2, h3, h4, p, ol, dl, dd, figure { margin: 0; }
 .logo { position: absolute; left: 50%; transform: translateX(-50%); width: 196px; }
 .logo img { display: block; width: 100%; height: auto; transition: transform .2s; }
 .logo:hover img { transform: scale(1.06); }
-#drawer { position: fixed; inset: 58px 0 0; z-index: 40; background: rgb(11 12 15 / .92); backdrop-filter: blur(6px); padding: 16px; display: grid; gap: 10px; align-content: start; overflow-y: auto; }
+/* telefon menusu: cubugun altina acilan kucuk kutu, disina dokununca kapanir */
+#drawer { position: fixed; inset: 58px 0 0; z-index: 40; padding: 8px 14px; background: rgb(0 0 0 / .55); overflow-y: auto; }
+.sheet { width: min(300px, 100%); background: var(--card); border: 2px solid #2b323b; box-shadow: 0 16px 40px rgb(0 0 0 / .6); animation: drop .14s ease-out; }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+.sheet .row { display: flex; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 2px solid var(--line); background: none; font-size: 15px; text-shadow: none; }
+.sheet .row::before, .sheet .row::after { display: none; }
+.sheet .row .i { color: var(--muted); }
+.sheet .row:hover, .sheet .row:active { background: #1e242b; }
+.sheet .row.here { background: var(--soft); box-shadow: inset 3px 0 var(--accent); }
+.sheet .row.here .i { color: var(--accent); }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; }
+.quick .btn { min-height: 44px; padding-inline: 4px; gap: 6px; }
 
 .wrap { width: min(1088px, 100% - 32px); margin-inline: auto; padding-block: 80px; position: relative; }
 .narrow { width: min(832px, 100% - 32px); }
@@ -240,6 +251,11 @@ a.vote:hover { border-color: var(--accent); }
   .logo { width: 150px; }
 }
 @media (max-width: 767px) {
+  .side .i { display: none; }
+  .logo { width: 136px; }
+  .votes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
   .side { display: none; }
   .burger { display: inline-flex; min-height: 44px; }
   .bar { justify-content: flex-start; }
